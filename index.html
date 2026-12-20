@@ -1397,6 +1397,11 @@
     previewListEl.appendChild(tag);
   });
 
+  // 詞彙正規化鍵值（忽略前後與中間空白，確保如 "nutiyaw" 與 "nu tiyaw" 都能精準對應）
+  function normWordKey(str) {
+    return (str || "").trim().toLowerCase().replace(/\s+/g, "");
+  }
+
   // 動態底部詞彙按鈕參照（每關重建為 3 / 4 / 5 個）
   let chipRefs = {};
 
@@ -1420,7 +1425,7 @@
         attemptCaptureByWord(sp.word, "manual", 1.0);
       });
       elWordDock.appendChild(btn);
-      chipRefs[sp.word] = {
+      chipRefs[normWordKey(sp.word)] = {
         el: btn,
         pctEl: btn.querySelector(".chip-pct"),
         meterEl: btn.querySelector(".chip-meter")
@@ -2257,12 +2262,12 @@
         let bestScore = 0;
 
         for (let i = 0; i < scores.length; i++) {
-          const lbl = (classLabels[i] || "").trim().toLowerCase();
-          if (chipRefs[lbl]) {
+          const lblKey = normWordKey(classLabels[i]);
+          if (chipRefs[lblKey]) {
             const pct = Math.round(scores[i] * 100);
-            chipRefs[lbl].meterEl.style.width = pct + "%";
-            chipRefs[lbl].pctEl.textContent = pct >= 15 ? pct + "%" : "";
-            chipRefs[lbl].el.classList.toggle("hearing", scores[i] >= confidenceThreshold * 0.78);
+            chipRefs[lblKey].meterEl.style.width = pct + "%";
+            chipRefs[lblKey].pctEl.textContent = pct >= 15 ? pct + "%" : "";
+            chipRefs[lblKey].el.classList.toggle("hearing", scores[i] >= confidenceThreshold * 0.78);
           }
           if (scores[i] > bestScore) {
             bestScore = scores[i];
@@ -2272,10 +2277,13 @@
 
         const bestLabelRaw = (classLabels[bestIdx] || "").trim();
         const bestLabel = bestLabelRaw.toLowerCase();
-        const isNoise = (bestLabel === "background noise" || bestLabel === "背景噪音" || bestLabel === "_background_noise_");
+        const bestKey = normWordKey(bestLabelRaw);
+        const isNoise = (bestLabel === "background noise" || bestLabel === "背景噪音" || bestLabel === "_background_noise_" || bestKey === "backgroundnoise");
 
         if (!isNoise && bestScore >= 0.45) {
-          elMicStatus.textContent = `聽到：${bestLabelRaw} (${Math.round(bestScore * 100)}%)`;
+          const matchedWord = PAIWAN_WORDS.find(w => normWordKey(w.word) === bestKey);
+          const displayLabel = matchedWord ? matchedWord.word : bestLabelRaw;
+          elMicStatus.textContent = `聽到：${displayLabel} (${Math.round(bestScore * 100)}%)`;
         } else {
           elMicStatus.textContent = "收音中！看到詞彙直接喊";
         }
@@ -2286,10 +2294,10 @@
         if (now < sfxGuardUntil) return;
         if (!isNoise && bestScore >= confidenceThreshold && (now - lastVoiceTriggerTime > VOICE_COOLDOWN_MS)) {
           // 只針對本關有上場的詞彙啟動冷卻與判定，避免沒上場的詞干擾節奏
-          const isInStage = activeSpirits.some(s => s.word.toLowerCase() === bestLabel);
+          const isInStage = activeSpirits.some(s => normWordKey(s.word) === bestKey);
           if (isInStage) {
             lastVoiceTriggerTime = now;
-            attemptCaptureByWord(bestLabel, "voice", bestScore);
+            attemptCaptureByWord(bestLabelRaw, "voice", bestScore);
           }
         }
       }, {
@@ -2346,7 +2354,7 @@
     let bestCenterDist = 99;
 
     for (const sp of activeSpirits) {
-      const chip = chipRefs[sp.word];
+      const chip = chipRefs[normWordKey(sp.word)];
       if (sp.state === "captured") {
         sp.inSight = false;
         sp.inRange = false;
@@ -2413,8 +2421,8 @@
   }
 
   function attemptCaptureByWord(wordStr, source, score) {
-    const norm = wordStr.trim().toLowerCase();
-    const sp = activeSpirits.find(s => s.word.toLowerCase() === norm);
+    const norm = normWordKey(wordStr);
+    const sp = activeSpirits.find(s => normWordKey(s.word) === norm);
     if (!sp) return;
 
     if (canState !== "placed") {

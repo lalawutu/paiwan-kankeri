@@ -1519,6 +1519,8 @@
   scene.fog = new THREE.FogExp2(0x9bd0ef, 0.0145);
 
   const camera = new THREE.PerspectiveCamera(65, 16 / 9, 0.1, 140);
+  camera.rotation.order = "YXZ";
+  camera.up.set(0, 1, 0);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -1996,10 +1998,13 @@
     globalAttackCooldown = cfg.safeOpening + 3.0;
     lastUrgentSecond = -1;
 
-    // 重置玩家與罐子
+    // 重置玩家與罐子，並強制相機歸正水平（清除 Z 軸滾轉）
     playerPos.set(0, 1.72, 5.2);
     playerYaw = 0;
     playerPitch = -0.05;
+    camera.up.set(0, 1, 0);
+    camera.position.copy(playerPos);
+    camera.rotation.set(playerPitch, playerYaw, 0, "YXZ");
 
     canState = "placed";
     canPos.set(0, 0.36, 0);
@@ -2940,9 +2945,7 @@
     }
 
     camera.position.copy(playerPos);
-    camera.rotation.order = "YXZ";
-    camera.rotation.y = playerYaw;
-    camera.rotation.x = playerPitch;
+    camera.rotation.set(playerPitch, playerYaw, 0, "YXZ");
   }
 
   window.addEventListener("keydown", (e) => {
@@ -3218,6 +3221,8 @@
     elStartOverlay.classList.add("hidden");
     elStageOverlay.classList.add("hidden");
     elEndOverlay.classList.add("hidden");
+    camera.position.copy(playerPos);
+    camera.rotation.set(playerPitch, playerYaw, 0, "YXZ");
     gameRunning = true;
     if (ok) {
       showToast("🎙️ 第一關開始（隨機 3 題）！看到詞彙直接大喊！", "good", 2400);
@@ -3230,6 +3235,8 @@
     elStartOverlay.classList.add("hidden");
     elStageOverlay.classList.add("hidden");
     elEndOverlay.classList.add("hidden");
+    camera.position.copy(playerPos);
+    camera.rotation.set(playerPitch, playerYaw, 0, "YXZ");
     gameRunning = true;
     showToast("⌨️ 第一關開始（3 題）！按 1~3 或點下方詞彙卡抓人", "hint", 2400);
   });
@@ -3326,6 +3333,8 @@
       }
     } else {
       const orbitAng = nowSec * 0.16;
+      camera.up.set(0, 1, 0);
+      camera.rotation.order = "YXZ";
       camera.position.set(Math.sin(orbitAng) * 13, 6.2, Math.cos(orbitAng) * 13);
       camera.lookAt(0, 1.0, 0);
     }

@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="排灣語踢罐子" />
-  <title>3D 排灣語音踢罐子（KANKERI）</title>
+  <title>3D 排灣語音踢罐子（三關挑戰版）</title>
 
   <!-- Three.js r128 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -145,9 +145,7 @@
       max-height: 100%;
     }
 
-    body.mode-fill #viewport-outer {
-      padding: 0;
-    }
+    body.mode-fill #viewport-outer { padding: 0; }
     body.mode-fill #game-frame {
       width: 100%;
       height: 100%;
@@ -176,7 +174,6 @@
       z-index: 10;
     }
 
-    /* 左上狀態面板 */
     #hud-left {
       position: absolute;
       top: 10px;
@@ -184,7 +181,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-width: 240px;
+      max-width: 245px;
     }
 
     .hud-pill {
@@ -196,6 +193,38 @@
       font-size: 13px;
       line-height: 1.35;
     }
+
+    .stage-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .stage-tag {
+      background: rgba(245, 185, 66, 0.22);
+      border: 1px solid rgba(245, 185, 66, 0.6);
+      color: var(--accent-gold);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .stage-dots {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .st-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+    }
+    .st-dot.done { background: var(--accent-green); }
+    .st-dot.now { background: var(--accent-gold); box-shadow: 0 0 6px var(--accent-gold); }
 
     .hud-score-row {
       display: flex;
@@ -210,7 +239,6 @@
       font-size: 16px;
     }
 
-    /* 麥克風即時狀態膠囊 */
     #mic-pill {
       display: flex;
       align-items: center;
@@ -241,7 +269,6 @@
       50% { transform: scale(1.35); opacity: 0.65; }
     }
 
-    /* 靈敏度快速微調 */
     #threshold-box {
       display: flex;
       align-items: center;
@@ -268,12 +295,12 @@
       border-radius: 14px;
       padding: 5px 16px;
       text-align: center;
-      min-width: 126px;
+      min-width: 132px;
     }
     #timer-label {
       font-size: 10px;
       color: var(--text-muted);
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
     }
     #timer-value {
       font-size: 24px;
@@ -281,28 +308,22 @@
       font-variant-numeric: tabular-nums;
       color: #ffffff;
     }
-    #timer-box.warn {
-      border-color: var(--accent-gold);
-    }
-    #timer-box.warn #timer-value {
-      color: var(--accent-gold);
-    }
+    #timer-box.warn { border-color: var(--accent-gold); }
+    #timer-box.warn #timer-value { color: var(--accent-gold); }
     #timer-box.urgent {
       border-color: var(--accent-coral);
       animation: urgent-pulse 0.65s infinite;
     }
-    #timer-box.urgent #timer-value {
-      color: var(--accent-coral);
-    }
+    #timer-box.urgent #timer-value { color: var(--accent-coral); }
     @keyframes urgent-pulse {
       0%, 100% { box-shadow: 0 0 0 rgba(255,107,87,0.4); }
       50% { box-shadow: 0 0 18px rgba(255,107,87,0.85); }
     }
 
-    /* 頂部警報橫幅（偷襲方向、安全期、罐子狀態、防龜點） */
+    /* 警報橫幅 */
     #alert-stack {
       position: absolute;
-      top: 72px;
+      top: 74px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
@@ -329,9 +350,7 @@
       color: #fff;
       animation: urgent-pulse 0.55s infinite;
     }
-    .alert-info { background: rgba(34, 118, 175, 0.92); color: #fff; }
 
-    /* 防龜點警示進度條 */
     #camp-bar-wrap {
       display: none;
       width: 240px;
@@ -376,11 +395,7 @@
       border-color: var(--accent-coral);
       box-shadow: 0 0 18px rgba(255, 107, 87, 0.85);
     }
-    #radar-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    #radar-canvas { width: 100%; height: 100%; display: block; }
     #radar-caption {
       position: absolute;
       bottom: 4px;
@@ -392,7 +407,7 @@
       pointer-events: none;
     }
 
-    /* 中央準心與鎖定提示 */
+    /* 中央準心 */
     #crosshair {
       position: absolute;
       top: 50%;
@@ -471,21 +486,21 @@
     #feedback-toast.tone-warn { border-color: var(--accent-coral); color: #ffd4ce; }
     #feedback-toast.tone-good { border-color: var(--accent-green); color: #d8ffea; }
 
-    /* 底部 7 個排灣語詞彙列（同時顯示語音即時信心條 + 可點擊備援） */
+    /* 底部本關詞彙列（隨關卡動態顯示 3 / 4 / 5 個詞彙） */
     #word-dock {
       position: absolute;
       bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 6px;
+      gap: 7px;
       flex-wrap: nowrap;
       justify-content: center;
       max-width: calc(100% - 16px);
-      padding: 6px 8px;
-      background: rgba(12, 20, 30, 0.78);
+      padding: 6px 10px;
+      background: rgba(12, 20, 30, 0.8);
       backdrop-filter: blur(6px);
-      border: 1px solid rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.16);
       border-radius: 12px;
       pointer-events: auto;
       overflow-x: auto;
@@ -497,8 +512,8 @@
       background: rgba(255,255,255,0.08);
       border: 1.5px solid rgba(255,255,255,0.18);
       border-radius: 9px;
-      padding: 5px 9px 7px;
-      min-width: 82px;
+      padding: 5px 11px 7px;
+      min-width: 92px;
       text-align: center;
       color: #fff;
       cursor: pointer;
@@ -515,7 +530,7 @@
       margin-bottom: 1px;
     }
     .word-chip .chip-word {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.2px;
       white-space: nowrap;
@@ -547,7 +562,6 @@
       color: var(--accent-green);
     }
 
-    /* 撿罐子互動提示按鈕（平板與電腦通用） */
     #can-action-btn {
       position: absolute;
       bottom: 76px;
@@ -567,7 +581,7 @@
     }
     #can-action-btn.show { display: block; }
 
-    /* 觸控虛擬搖桿（iPad / 觸控裝置自動顯示） */
+    /* 觸控虛擬搖桿 */
     #touch-joystick {
       position: absolute;
       left: 18px;
@@ -611,7 +625,7 @@
     }
     #touch-look-hint.show { display: block; }
 
-    /* ===== 覆蓋層（開始畫面／結算畫面） ===== */
+    /* ===== 覆蓋層（開始畫面／過關轉場／結算畫面） ===== */
     .overlay {
       position: absolute;
       inset: 0;
@@ -627,7 +641,7 @@
     .overlay.hidden { display: none; }
 
     .modal-card {
-      width: min(100%, 580px);
+      width: min(100%, 590px);
       max-height: 94%;
       overflow-y: auto;
       background: linear-gradient(165deg, #182534 0%, #111924 100%);
@@ -639,7 +653,7 @@
 
     .modal-card h1 {
       margin: 0 0 6px;
-      font-size: 22px;
+      font-size: 21px;
       color: var(--accent-gold);
       display: flex;
       align-items: center;
@@ -647,17 +661,39 @@
     }
 
     .modal-sub {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-size: 13px;
       color: var(--text-muted);
       line-height: 1.5;
     }
 
+    .stage-roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .road-step {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .road-step strong { display: block; color: var(--accent-gold); font-size: 13px; }
+    .road-step span { color: #d6e4f2; font-size: 11px; }
+    .road-step.cleared {
+      background: rgba(61, 220, 132, 0.16);
+      border-color: var(--accent-green);
+    }
+    .road-step.cleared strong { color: var(--accent-green); }
+
     .word-preview-list {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin: 8px 0 14px;
+      margin: 6px 0 12px;
     }
     .word-tag {
       background: rgba(76, 201, 240, 0.14);
@@ -712,8 +748,8 @@
       background: rgba(0, 0, 0, 0.25);
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 12px;
-      padding: 10px 12px;
-      margin: 10px 0 14px;
+      padding: 9px 12px;
+      margin: 10px 0 12px;
       font-size: 12px;
     }
     .model-box summary {
@@ -812,11 +848,11 @@
       gap: 8px;
       font-size: 12px;
       color: #d6e4f2;
-      margin-top: 8px;
+      margin-top: 7px;
       cursor: pointer;
     }
 
-    /* 結算畫面 */
+    /* 結算畫面與過關卡 */
     .rank-card {
       background: rgba(245, 185, 66, 0.12);
       border: 1.5px solid rgba(245, 185, 66, 0.45);
@@ -825,9 +861,19 @@
       text-align: center;
       margin: 12px 0;
     }
-    .rank-emoji { font-size: 42px; line-height: 1.1; }
-    .rank-title { font-size: 20px; font-weight: 800; color: var(--accent-gold); margin-top: 4px; }
-    .rank-desc { font-size: 13px; color: #e2ecf7; margin-top: 4px; }
+    .rank-emoji { font-size: 46px; line-height: 1.1; }
+    .rank-title { font-size: 24px; font-weight: 900; color: var(--accent-gold); margin-top: 6px; letter-spacing: 1px; }
+    .rank-sub-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(61, 220, 132, 0.18);
+      color: #c8ffe1;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .rank-desc { font-size: 13px; color: #e2ecf7; margin-top: 6px; line-height: 1.45; }
 
     .stats-grid {
       display: grid;
@@ -844,14 +890,28 @@
     .stat-num { font-size: 20px; font-weight: 800; color: #fff; }
     .stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
+    .stage-log-block {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+    .stage-log-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #e6f0fa;
+    }
     .result-words {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin: 8px 0 14px;
+      gap: 5px;
     }
     .res-word {
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -869,10 +929,10 @@
 
     @media (max-width: 760px) {
       #radar-wrap { width: 92px; height: 92px; }
-      .word-chip { min-width: 68px; padding: 4px 6px 6px; }
+      .word-chip { min-width: 72px; padding: 4px 7px 6px; }
       .word-chip .chip-word { font-size: 12px; }
       #timer-value { font-size: 20px; }
-      #hud-left { max-width: 175px; }
+      #hud-left { max-width: 185px; }
       .hud-pill { padding: 5px 8px; font-size: 12px; }
     }
   </style>
@@ -881,7 +941,7 @@
 
   <!-- 頂部工具列 -->
   <div id="top-toolbar">
-    <div class="brand">🥫 3D 排灣語音踢罐子</div>
+    <div class="brand">🥫 3D 排灣語音踢罐子・三關挑戰</div>
     <div class="toolbar-controls">
       <button class="tb-btn" id="btnLockMouse" title="電腦版可鎖定滑鼠游標自由轉頭">🖱️ 鎖定視角</button>
       <button class="tb-btn" id="btnToggleMic">🎙️ 語音：未啟動</button>
@@ -903,9 +963,17 @@
         <!-- 左上狀態與麥克風 -->
         <div id="hud-left">
           <div class="hud-pill">
+            <div class="stage-badge-row">
+              <span class="stage-tag" id="hudStageTag">第 1 關（3 題）</span>
+              <div class="stage-dots">
+                <span class="st-dot now" id="stDot0"></span>
+                <span class="st-dot" id="stDot1"></span>
+                <span class="st-dot" id="stDot2"></span>
+              </div>
+            </div>
             <div class="hud-score-row">
-              <span>已俘虜詞彙</span>
-              <span class="badge-count"><span id="capturedCount">0</span> / 7</span>
+              <span>本關俘虜</span>
+              <span class="badge-count"><span id="capturedCount">0</span> / <span id="stageTargetCount">3</span></span>
             </div>
             <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
               罐子：<span id="canStatusText" style="color:#ffd166; font-weight:700;">安全守衛中</span>
@@ -926,8 +994,8 @@
 
         <!-- 頂部中央倒數 -->
         <div id="timer-box">
-          <div id="timer-label">剩餘時間</div>
-          <div id="timer-value">02:00</div>
+          <div id="timer-label">第 1 關剩餘時間</div>
+          <div id="timer-value">01:15</div>
         </div>
 
         <!-- 警報與防龜點條 -->
@@ -965,39 +1033,54 @@
         </div>
         <div id="touch-look-hint">👉 右側滑動轉視角</div>
 
-        <!-- 底部 7 個排灣語詞彙條 -->
+        <!-- 底部本關詞彙條（動態顯示 3 / 4 / 5 個詞彙） -->
         <div id="word-dock"></div>
       </div>
 
       <!-- ===== 開始畫面 ===== -->
       <div class="overlay" id="startOverlay">
         <div class="modal-card">
-          <h1>🥫 3D 排灣語音踢罐子（KANKERI）</h1>
+          <h1>🥫 3D 排灣語音踢罐子（三關挑戰版）</h1>
           <p class="modal-sub">
-            你是守罐子的鬼！走出圓圈巡邏，看到躲在掩體後的排灣語詞彙精靈時，<strong>直接對著麥克風大喊該詞彙</strong>就能把它抓進俘虜區！同時小心背後偷襲踢罐子喔。
+            從 7 個排灣語詞彙中分三關循序漸進隨機抽題！走到掩體附近看到詞彙精靈時，<strong>對著麥克風大喊該詞彙</strong>就能把它抓進俘虜區，同時小心罐子被繞背偷踢！
           </p>
 
-          <div class="section-label">本局 7 個排灣語詞彙（已對齊你的語音模型）</div>
+          <div class="stage-roadmap">
+            <div class="road-step">
+              <strong>第一關</strong>
+              <span>隨機抽 3 題</span>
+            </div>
+            <div class="road-step">
+              <strong>第二關</strong>
+              <span>隨機抽 4 題</span>
+            </div>
+            <div class="road-step">
+              <strong>第三關</strong>
+              <span>隨機抽 5 題</span>
+            </div>
+          </div>
+
+          <div class="section-label">本局詞庫（7 個排灣語詞彙）</div>
           <div class="word-preview-list" id="previewWordList"></div>
 
           <div id="protocol-warning">
             ⚠️ 偵測到目前是直接雙擊本機檔案（<code>file://</code>），瀏覽器會擋掉麥克風與模型檔！<br>
-            請將整個資料夾拖曳到 <strong>Netlify Drop</strong>，或在終端機於此資料夾執行 <code>python3 -m http.server 8000</code> 後開啟 <code>http://localhost:8000</code>。
+            請透過 GitHub Pages（HTTPS）或在終端機執行 <code>python3 -m http.server 8000</code> 開啟。
           </div>
 
-          <div class="section-label">選擇難度（7 個詞彙平衡調整）</div>
+          <div class="section-label">選擇難度（三關皆套用）</div>
           <div class="option-row" id="diffRow">
             <button class="opt-btn selected" data-diff="easy">
               🌿 輕鬆（推薦）
-              <small>120秒｜18m鎖定｜慢速偷襲</small>
+              <small>75 / 90 / 105秒｜慢速偷襲</small>
             </button>
             <button class="opt-btn" data-diff="normal">
               🔥 標準
-              <small>105秒｜15m鎖定｜中速偷襲</small>
+              <small>60 / 75 / 90秒｜中速偷襲</small>
             </button>
             <button class="opt-btn" data-diff="hard">
               ⚡ 挑戰
-              <small>90秒｜13m鎖定｜快速包夾</small>
+              <small>50 / 65 / 80秒｜快速包夾</small>
             </button>
           </div>
 
@@ -1010,10 +1093,10 @@
             <span>新手輔助：遠距離也先顯示詞彙文字（取消勾選則需靠近才揭曉字卡）</span>
           </label>
 
-          <details class="model-box" open>
-            <summary>🎙️ 語音模型設定（預設自動載入 <code>./my_model/</code>）</summary>
+          <details class="model-box">
+            <summary>🎙️ 語音模型設定（預設自動載入 <code>./my_model/</code>，點此展開調整）</summary>
             <div class="model-status-line" id="modelSetupStatus">
-              已預設指向同資料夾內的 <code>./my_model/</code>（含 <code>model.json</code>、<code>metadata.json</code>、<code>weights.bin</code>）。點擊下方綠色按鈕即可直接啟動語音抓人！
+              已預設指向同資料夾內的 <code>./my_model/</code>（含 <code>model.json</code>、<code>metadata.json</code>、<code>weights.bin</code>）。
             </div>
             <div class="model-input-row">
               <input type="text" id="modelUrlInput" value="./my_model/" placeholder="模型資料夾路徑或 Teachable Machine 網址" />
@@ -1023,30 +1106,67 @@
           </details>
 
           <div class="cta-row">
-            <button class="btn-primary" id="btnStartVoice">🎙️ 開始遊戲（啟動語音抓人）</button>
+            <button class="btn-primary" id="btnStartVoice">🎙️ 開始第一關（啟動語音抓人）</button>
             <button class="btn-secondary" id="btnStartNoMic">⌨️ 先用按鍵／點擊試玩</button>
           </div>
-          <div style="font-size:11px; color:var(--text-muted); margin-top:10px; line-height:1.5;">
-            電腦操作：<code>WASD</code> 或方向鍵移動、滑鼠拖曳（或點上方「鎖定視角」）轉頭、喊出詞彙或按 <code>1~7</code> 抓人。<br>
-            iPad 操作：左手左下角搖桿移動、右手滑動畫面轉視角、開口喊出詞彙或點下方詞彙卡抓人。
+          <div style="font-size:11px; color:var(--text-muted); margin-top:9px; line-height:1.45;">
+            評語門檻：三關全過 <strong>🐻 呼厚黑熊</strong> ｜ 過二關 <strong>🦌 槓槓山羌</strong> ｜ 過一關 <strong>🐿️ 嘻哈鼯鼠</strong> ｜ 未通關 <strong>🦎 卡卡木蜥</strong>
           </div>
         </div>
       </div>
 
-      <!-- ===== 結算畫面 ===== -->
-      <div class="overlay hidden" id="endOverlay">
-        <div class="modal-card">
-          <h1 id="endTitle">🎉 守罐成功！</h1>
-          <div class="rank-card">
-            <div class="rank-emoji" id="rankEmoji">🐻</div>
-            <div class="rank-title" id="rankTitle">台灣黑熊</div>
-            <div class="rank-desc" id="rankDesc">部落神耳守護者！所有排灣語詞彙都被你聽聲辨位抓回來了！</div>
+      <!-- ===== 關卡通關轉場畫面 ===== -->
+      <div class="overlay hidden" id="stageOverlay">
+        <div class="modal-card" style="text-align:center;">
+          <h1 id="stageClearTitle" style="justify-content:center;">🎉 第一關通關！</h1>
+          <p class="modal-sub" id="stageClearSub">太棒了！本關所有詞彙都已順利收進俘虜區，喘口氣準備迎接下一關！</p>
+
+          <div class="stage-roadmap" id="stageClearRoadmap">
+            <div class="road-step" id="rmStep0"><strong>第一關</strong><span>3 題</span></div>
+            <div class="road-step" id="rmStep1"><strong>第二關</strong><span>4 題</span></div>
+            <div class="road-step" id="rmStep2"><strong>第三關</strong><span>5 題</span></div>
           </div>
 
           <div class="stats-grid">
             <div class="stat-cell">
-              <div class="stat-num" id="statCaptured">7 / 7</div>
-              <div class="stat-lbl">俘虜詞彙數</div>
+              <div class="stat-num" id="scTimeLeft">00:00</div>
+              <div class="stat-lbl">本關剩餘時間</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-num" id="scNextCount">4 題</div>
+              <div class="stat-lbl">下一關隨機題數</div>
+            </div>
+          </div>
+
+          <div class="section-label" style="text-align:left;">本關已收服詞彙</div>
+          <div class="result-words" id="scWordList" style="margin-bottom:14px;"></div>
+
+          <div class="cta-row">
+            <button class="btn-primary" id="btnNextStage">▶ 進入第二關（隨機 4 題）</button>
+            <button class="btn-secondary" id="btnEndEarly">🏁 提前結算成績</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 最終結算畫面 ===== -->
+      <div class="overlay hidden" id="endOverlay">
+        <div class="modal-card">
+          <h1 id="endTitle">🏆 三關挑戰結算</h1>
+          <div class="rank-card">
+            <div class="rank-emoji" id="rankEmoji">🐻</div>
+            <div class="rank-title" id="rankTitle">呼厚黑熊</div>
+            <div class="rank-sub-badge" id="rankStageBadge">通過 3 / 3 關</div>
+            <div class="rank-desc" id="rankDesc">三關全過！聽聲辨位超神準，部落最強守罐守護者非你莫屬！</div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-cell">
+              <div class="stat-num" id="statStages">3 / 3 關</div>
+              <div class="stat-lbl">通關進度</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-num" id="statTotalCaptured">12</div>
+              <div class="stat-lbl">累計俘虜詞彙</div>
             </div>
             <div class="stat-cell">
               <div class="stat-num" id="statVoiceHits">0</div>
@@ -1056,17 +1176,13 @@
               <div class="stat-num" id="statKicks">0</div>
               <div class="stat-lbl">罐子被踢次數</div>
             </div>
-            <div class="stat-cell">
-              <div class="stat-num" id="statTimeLeft">00:00</div>
-              <div class="stat-lbl">剩餘時間</div>
-            </div>
           </div>
 
-          <div class="section-label">本局詞彙紀錄</div>
-          <div class="result-words" id="resultWordList"></div>
+          <div class="section-label">各關詞彙挑戰紀錄</div>
+          <div id="resultStageLogs"></div>
 
           <div class="cta-row">
-            <button class="btn-primary" id="btnPlayAgain">🔄 再玩一局</button>
+            <button class="btn-primary" id="btnPlayAgain">🔄 從第一關再挑戰</button>
             <button class="btn-secondary" id="btnBackMenu">⚙ 回設定選單</button>
           </div>
         </div>
@@ -1080,23 +1196,54 @@
   "use strict";
 
   // =========================================================
-  // 1. 排灣語 7 個詞彙設定（完全對齊 metadata.json 的小寫拼字）
+  // 1. 排灣語 7 個詞彙池 & 三關設定
   // =========================================================
   const PAIWAN_WORDS = [
-    { key: "1", word: "kemasi",      color: 0xe63946, hex: "#e63946" },
-    { key: "2", word: "sinvaudjan",  color: 0xf4a261, hex: "#f4a261" },
-    { key: "3", word: "nu tiyaw",    color: 0x2a9d8f, hex: "#2a9d8f" },
-    { key: "4", word: "sikatjelu",   color: 0x457b9d, hex: "#457b9d" },
-    { key: "5", word: "kasuga",      color: 0x9b5de5, hex: "#9b5de5" },
-    { key: "6", word: "igalju anga", color: 0xf15bb5, hex: "#f15bb5" },
-    { key: "7", word: "sema",        color: 0x00bbf9, hex: "#00bbf9" }
+    { word: "kemasi",      color: 0xe63946, hex: "#e63946" },
+    { word: "sinvaudjan",  color: 0xf4a261, hex: "#f4a261" },
+    { word: "nu tiyaw",    color: 0x2a9d8f, hex: "#2a9d8f" },
+    { word: "sikatjelu",   color: 0x457b9d, hex: "#457b9d" },
+    { word: "kasuga",      color: 0x9b5de5, hex: "#9b5de5" },
+    { word: "igalju anga", color: 0xf15bb5, hex: "#f15bb5" },
+    { word: "sema",        color: 0x00bbf9, hex: "#00bbf9" }
   ];
 
-  // 難度參數（針對 7 個詞彙做過節奏平衡）
+  // 三關題數規劃：第一關 3 題 → 第二關 4 題 → 第三關 5 題
+  const STAGES = [
+    { index: 0, num: 1, name: "第一關", count: 3 },
+    { index: 1, num: 2, name: "第二關", count: 4 },
+    { index: 2, num: 3, name: "第三關", count: 5 }
+  ];
+
+  // 四級評語（依通關數 3 / 2 / 1 / 0 判定）
+  const RANK_TIERS = {
+    3: {
+      emoji: "🐻",
+      title: "呼厚黑熊",
+      desc: "三關全過！聽聲辨位超神準，部落最強守罐守護者非你莫屬！"
+    },
+    2: {
+      emoji: "🦌",
+      title: "槓槓山羌",
+      desc: "成功闖過第二關！巡邏反應機警又穩健，離三關全制霸只差最後一步！"
+    },
+    1: {
+      emoji: "🐿️",
+      title: "嘻哈鼯鼠",
+      desc: "順利通過第一關！已經抓到喊詞與走位節奏了，繼續往第二關衝刺吧！"
+    },
+    0: {
+      emoji: "🦎",
+      title: "卡卡木蜥",
+      desc: "熱身完畢！可以試試「輕鬆」難度或微調左上角靈敏門檻，下一局一定更順手！"
+    }
+  };
+
+  // 三段難度（每關獨立倒數秒數）
   const DIFFICULTY_CFG = {
     easy: {
       label: "輕鬆",
-      duration: 120,
+      stageDurations: [75, 90, 105],
       safeOpening: 7.0,
       safeAfterReset: 4.5,
       captureRange: 18.0,
@@ -1110,7 +1257,7 @@
     },
     normal: {
       label: "標準",
-      duration: 105,
+      stageDurations: [60, 75, 90],
       safeOpening: 5.0,
       safeAfterReset: 3.5,
       captureRange: 15.0,
@@ -1124,7 +1271,7 @@
     },
     hard: {
       label: "挑戰",
-      duration: 90,
+      stageDurations: [50, 65, 80],
       safeOpening: 3.5,
       safeAfterReset: 2.5,
       captureRange: 13.0,
@@ -1147,23 +1294,28 @@
   let sightLockEnabled = true;
   let showFarTextEnabled = false;
 
-  let timeLeft = cfg.duration;
+  // 三關進度與總統計
+  let currentStageIndex = 0; // 0, 1, 2
+  let stagesCleared = 0;     // 0, 1, 2, 3
+  let stageHistory = [];     // 記錄每一關結果
+  let totalKicksCount = 0;
+  let totalVoiceCaptureCount = 0;
+  let totalCapturedAcrossStages = 0;
+
+  // 單關計時與防龜點狀態
+  let timeLeft = 75;
   let safeTimer = 0;
   let campTimer = 0;
   let globalAttackCooldown = 6.0;
   let lastUrgentSecond = -1;
 
-  let kicksCount = 0;
-  let voiceCaptureCount = 0;
-  let totalCaptureEvents = 0;
-
   // 罐子狀態
   let canState = "placed"; // "placed" | "knocked" | "carried"
-  const canPos = new THREE.Vector3(0, 0.35, 0);
+  const canPos = new THREE.Vector3(0, 0.36, 0);
   const canVel = new THREE.Vector3();
 
   // 玩家狀態
-  const playerPos = new THREE.Vector3(0, 1.72, 4.2);
+  const playerPos = new THREE.Vector3(0, 1.72, 5.2);
   let playerYaw = 0;
   let playerPitch = -0.05;
   const ARENA_RADIUS = 26.5;
@@ -1186,13 +1338,19 @@
   let lastVoiceTriggerTime = 0;
   let sfxGuardUntil = 0;
   const VOICE_COOLDOWN_MS = 680;
-  const latestScoresByWord = {};
 
   // =========================================================
   // 3. DOM 參照與初始化 UI
   // =========================================================
   const elCanvasWrap = document.getElementById("canvas-container");
+  const elHudStageTag = document.getElementById("hudStageTag");
+  const elStageDots = [
+    document.getElementById("stDot0"),
+    document.getElementById("stDot1"),
+    document.getElementById("stDot2")
+  ];
   const elCapturedCount = document.getElementById("capturedCount");
+  const elStageTargetCount = document.getElementById("stageTargetCount");
   const elCanStatus = document.getElementById("canStatusText");
   const elMicDot = document.getElementById("micDot");
   const elMicStatus = document.getElementById("micStatusText");
@@ -1200,6 +1358,7 @@
   const elThresholdSlider = document.getElementById("thresholdSlider");
   const elThresholdVal = document.getElementById("thresholdVal");
   const elTimerBox = document.getElementById("timer-box");
+  const elTimerLabel = document.getElementById("timer-label");
   const elTimerVal = document.getElementById("timer-value");
   const elSafeBanner = document.getElementById("safeBanner");
   const elAttackBanner = document.getElementById("attackBanner");
@@ -1215,6 +1374,7 @@
   const elCanBtn = document.getElementById("can-action-btn");
   const elWordDock = document.getElementById("word-dock");
   const elStartOverlay = document.getElementById("startOverlay");
+  const elStageOverlay = document.getElementById("stageOverlay");
   const elEndOverlay = document.getElementById("endOverlay");
   const elModelUrlInput = document.getElementById("modelUrlInput");
   const elModelSetupStatus = document.getElementById("modelSetupStatus");
@@ -1228,37 +1388,48 @@
     elProtocolWarning.classList.add("show");
   }
 
-  // 建立開始頁詞彙預覽 & 底部 7 詞彙按鈕
+  // 開始畫面顯示 7 個排灣語詞庫標籤
   const previewListEl = document.getElementById("previewWordList");
-  const chipRefs = {};
   PAIWAN_WORDS.forEach((item, idx) => {
     const tag = document.createElement("span");
     tag.className = "word-tag";
-    tag.textContent = `${item.key}. ${item.word}`;
+    tag.textContent = `${idx + 1}. ${item.word}`;
     previewListEl.appendChild(tag);
-
-    const btn = document.createElement("button");
-    btn.className = "word-chip";
-    btn.dataset.word = item.word;
-    btn.innerHTML = `
-      <div class="chip-key"><span>[${item.key}]</span><span class="chip-pct"></span></div>
-      <div class="chip-word">${item.word}</div>
-      <div class="chip-meter"></div>
-    `;
-    btn.addEventListener("click", () => {
-      if (!gameRunning) return;
-      attemptCaptureByWord(item.word, "manual", 1.0);
-    });
-    elWordDock.appendChild(btn);
-    chipRefs[item.word] = {
-      el: btn,
-      pctEl: btn.querySelector(".chip-pct"),
-      meterEl: btn.querySelector(".chip-meter")
-    };
   });
 
+  // 動態底部詞彙按鈕參照（每關重建為 3 / 4 / 5 個）
+  let chipRefs = {};
+
+  function renderWordDock(stageSpirits) {
+    elWordDock.innerHTML = "";
+    chipRefs = {};
+    stageSpirits.forEach((sp, i) => {
+      const keyNum = String(i + 1);
+      sp.stageKey = keyNum;
+
+      const btn = document.createElement("button");
+      btn.className = "word-chip";
+      btn.dataset.word = sp.word;
+      btn.innerHTML = `
+        <div class="chip-key"><span>[${keyNum}]</span><span class="chip-pct"></span></div>
+        <div class="chip-word">${sp.word}</div>
+        <div class="chip-meter"></div>
+      `;
+      btn.addEventListener("click", () => {
+        if (!gameRunning) return;
+        attemptCaptureByWord(sp.word, "manual", 1.0);
+      });
+      elWordDock.appendChild(btn);
+      chipRefs[sp.word] = {
+        el: btn,
+        pctEl: btn.querySelector(".chip-pct"),
+        meterEl: btn.querySelector(".chip-meter")
+      };
+    });
+  }
+
   // =========================================================
-  // 4. Web Audio 合成音效（不佔用麥克風，且設有短暫回授保護）
+  // 4. Web Audio 合成音效
   // =========================================================
   let audioCtx = null;
   function ensureAudioCtx() {
@@ -1296,6 +1467,13 @@
     playTone(783.99, 0.24, "triangle", 0.18, 0.18);
   }
 
+  function playStageClearSfx() {
+    sfxGuardUntil = performance.now() + 600;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      playTone(f, 0.22, "triangle", 0.16, i * 0.10);
+    });
+  }
+
   function playAlertSfx() {
     playTone(680, 0.10, "sine", 0.10, 0.00);
     playTone(880, 0.12, "sine", 0.10, 0.12);
@@ -1318,8 +1496,8 @@
   }
 
   function playVictorySfx() {
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-      playTone(f, 0.24, "triangle", 0.16, i * 0.11);
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      playTone(f, 0.26, "triangle", 0.16, i * 0.10);
     });
   }
 
@@ -1334,7 +1512,7 @@
   }
 
   // =========================================================
-  // 5. Three.js 3D 場景建構（山林部落石板廣場）
+  // 5. Three.js 3D 場景建構
   // =========================================================
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x8bc6ec);
@@ -1347,7 +1525,6 @@
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   elCanvasWrap.appendChild(renderer.domElement);
 
-  // 光源
   const hemiLight = new THREE.HemisphereLight(0xfff9eb, 0x4b6b4e, 0.85);
   scene.add(hemiLight);
 
@@ -1358,14 +1535,13 @@
   sunLight.shadow.mapSize.height = 1024;
   sunLight.shadow.camera.near = 5;
   sunLight.shadow.camera.far = 75;
-  const d = 32;
-  sunLight.shadow.camera.left = -d;
-  sunLight.shadow.camera.right = d;
-  sunLight.shadow.camera.top = d;
-  sunLight.shadow.camera.bottom = -d;
+  const shadowBound = 32;
+  sunLight.shadow.camera.left = -shadowBound;
+  sunLight.shadow.camera.right = shadowBound;
+  sunLight.shadow.camera.top = shadowBound;
+  sunLight.shadow.camera.bottom = -shadowBound;
   scene.add(sunLight);
 
-  // 程序化草地＋石板地面貼圖
   function createGroundTexture() {
     const c = document.createElement("canvas");
     c.width = 512; c.height = 512;
@@ -1392,7 +1568,6 @@
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // 中央石板廣場圓盤
   const plazaDisc = new THREE.Mesh(
     new THREE.CircleGeometry(10.5, 40),
     new THREE.MeshLambertMaterial({ color: 0xc8bfa8 })
@@ -1402,7 +1577,6 @@
   plazaDisc.receiveShadow = true;
   scene.add(plazaDisc);
 
-  // 罐子圓圈（半徑 4.8m 守衛／龜點偵測圈）
   const canRing = new THREE.Mesh(
     new THREE.RingGeometry(4.65, 4.95, 48),
     new THREE.MeshBasicMaterial({ color: 0xe76f51, side: THREE.DoubleSide })
@@ -1411,7 +1585,6 @@
   canRing.position.y = 0.03;
   scene.add(canRing);
 
-  // 中央小基座圓點
   const centerPad = new THREE.Mesh(
     new THREE.CircleGeometry(1.1, 24),
     new THREE.MeshBasicMaterial({ color: 0xf4a261 })
@@ -1420,7 +1593,7 @@
   centerPad.position.y = 0.035;
   scene.add(centerPad);
 
-  // 俘虜區圓圈（位在罐子旁邊）
+  // 俘虜區圓圈
   const PRISON_CENTER = new THREE.Vector3(-4.2, 0, -2.5);
   const prisonPad = new THREE.Mesh(
     new THREE.CircleGeometry(2.6, 32),
@@ -1438,7 +1611,7 @@
   prisonRing.position.set(PRISON_CENTER.x, 0.036, PRISON_CENTER.z);
   scene.add(prisonRing);
 
-  // 遠山背景與廣場木柵邊界
+  // 遠山背景與圍欄
   const mountainMat = new THREE.MeshLambertMaterial({ color: 0x3d6352 });
   for (let i = 0; i < 18; i++) {
     const ang = (i / 18) * Math.PI * 2;
@@ -1450,7 +1623,6 @@
     scene.add(m);
   }
 
-  // 外圍矮石牆圍欄（提示場地邊界）
   const fencePosts = 36;
   const postMat = new THREE.MeshLambertMaterial({ color: 0x7c5c43 });
   for (let i = 0; i < fencePosts; i++) {
@@ -1462,7 +1634,7 @@
   }
 
   // =========================================================
-  // 6. 中央罐子（含滾動與光柱指引）
+  // 6. 中央罐子
   // =========================================================
   const canGroup = new THREE.Group();
   const canBody = new THREE.Mesh(
@@ -1485,7 +1657,6 @@
   canTop.position.y = 0.37;
   canGroup.add(canTop);
 
-  // 罐子被踢飛時的金色尋找光柱
   const canBeacon = new THREE.Mesh(
     new THREE.CylinderGeometry(0.18, 0.55, 8.0, 12, 1, true),
     new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
@@ -1498,9 +1669,9 @@
   scene.add(canGroup);
 
   // =========================================================
-  // 7. 掩體障礙物（供 7 個詞彙躲藏與視線遮擋）
+  // 7. 掩體障礙物
   // =========================================================
-  const obstacles = []; // { x, z, radius, meshList }
+  const obstacles = [];
   const obstacleMeshes = [];
 
   function addObstacle(type, x, z) {
@@ -1549,7 +1720,7 @@
       wall.receiveShadow = true;
       g.add(wall);
       obstacleMeshes.push(wall);
-    } else { // tree
+    } else {
       colRadius = 1.25;
       const trunk = new THREE.Mesh(
         new THREE.CylinderGeometry(0.45, 0.65, 2.8, 8),
@@ -1578,7 +1749,6 @@
     obstacles.push({ x, z, radius: colRadius, type });
   }
 
-  // 內圈 6 個 + 外圈 8 個掩體（14 個掩體讓 7 隻詞彙靈活躲藏與繞背）
   const innerTypes = ["crate", "rock", "slateWall", "tree", "crate", "rock"];
   for (let i = 0; i < 6; i++) {
     const ang = (i / 6) * Math.PI * 2 + 0.35;
@@ -1593,14 +1763,12 @@
   }
 
   // =========================================================
-  // 8. 7 個排灣語詞彙精靈（含清晰字牌與狀態機）
+  // 8. 詞彙精靈池（7 隻預先建好，每關隨機抽 3 / 4 / 5 隻上場）
   // =========================================================
   function makeSignTexture(text, mode) {
-    // mode: "far" | "normal" | "locked" | "attack" | "captured"
     const c = document.createElement("canvas");
     c.width = 512; c.height = 176;
     const ctx = c.getContext("2d");
-
     ctx.clearRect(0, 0, 512, 176);
 
     let bg = "rgba(18, 28, 40, 0.92)";
@@ -1635,7 +1803,6 @@
       subText = "排灣語詞彙";
     }
 
-    // 圓角框
     const r = 28;
     ctx.beginPath();
     ctx.moveTo(r + 8, 12);
@@ -1654,7 +1821,6 @@
     ctx.strokeStyle = border;
     ctx.stroke();
 
-    // 主詞彙文字（保持全小寫原貌）
     ctx.fillStyle = textCol;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -1662,7 +1828,6 @@
     ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif`;
     ctx.fillText(text, 256, 78);
 
-    // 底部副標
     ctx.fillStyle = mode === "locked" ? "#3ddc84" : (mode === "attack" ? "#ffd166" : "#b8cadb");
     ctx.font = `700 28px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif`;
     ctx.fillText(subText, 256, 134);
@@ -1672,19 +1837,20 @@
     return tex;
   }
 
-  const spirits = [];
+  const allSpirits = [];
+  let activeSpirits = [];
 
   PAIWAN_WORDS.forEach((item, idx) => {
     const group = new THREE.Group();
 
-    // 身體
-    const bodyMat = new THREE.MeshLambertMaterial({ color: item.color });
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.50, 1.05, 14), bodyMat);
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.50, 1.05, 14),
+      new THREE.MeshLambertMaterial({ color: item.color })
+    );
     body.position.y = 0.55;
     body.castShadow = true;
     group.add(body);
 
-    // 頭部
     const head = new THREE.Mesh(
       new THREE.SphereGeometry(0.38, 14, 12),
       new THREE.MeshLambertMaterial({ color: 0xffddb8 })
@@ -1693,7 +1859,6 @@
     head.castShadow = true;
     group.add(head);
 
-    // 部落風頭帶
     const band = new THREE.Mesh(
       new THREE.CylinderGeometry(0.39, 0.39, 0.11, 14),
       new THREE.MeshLambertMaterial({ color: item.color })
@@ -1701,7 +1866,6 @@
     band.position.y = 1.44;
     group.add(band);
 
-    // 雙眼
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
     const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), eyeMat);
     eyeL.position.set(-0.13, 1.34, 0.33);
@@ -1709,7 +1873,6 @@
     eyeR.position.x = 0.13;
     group.add(eyeL, eyeR);
 
-    // 蓄力／衝刺時腳底紅光圈
     const alertRing = new THREE.Mesh(
       new THREE.RingGeometry(0.65, 0.88, 24),
       new THREE.MeshBasicMaterial({ color: 0xff4d4d, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
@@ -1719,7 +1882,6 @@
     alertRing.visible = false;
     group.add(alertRing);
 
-    // 預先快取 5 種狀態的字牌貼圖（效能佳、不卡頓）
     const signTextures = {
       far: makeSignTexture("???", "far"),
       normal: makeSignTexture(item.word, "normal"),
@@ -1734,11 +1896,12 @@
     signSprite.scale.set(2.55, 0.88, 1);
     group.add(signSprite);
 
+    group.visible = false;
     scene.add(group);
 
-    spirits.push({
+    allSpirits.push({
       id: idx,
-      key: item.key,
+      stageKey: "1",
       word: item.word,
       colorHex: item.hex,
       group,
@@ -1746,11 +1909,12 @@
       signSprite,
       signTextures,
       signMode: "far",
-      state: "hiding", // "hiding" | "peeking" | "charging" | "dashing" | "captured" | "escaping" | "decoy"
-      coverIndex: 6 + (idx % 8),
+      active: false,
+      state: "hiding",
+      coverIndex: 6,
       pos: new THREE.Vector3(),
       targetPos: new THREE.Vector3(),
-      stateTimer: 2 + Math.random() * 4,
+      stateTimer: 2,
       bobPhase: Math.random() * Math.PI * 2,
       inSight: false,
       inRange: false,
@@ -1765,7 +1929,15 @@
     sp.signSprite.material.needsUpdate = true;
   }
 
-  // 計算掩體背後（背對原點或背對玩家）的藏身點
+  function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
   function getHidePosBehindObstacle(obsIdx, fromVec, offset = 2.0) {
     const obs = obstacles[obsIdx];
     let dx = obs.x - fromVec.x;
@@ -1779,7 +1951,6 @@
     );
   }
 
-  // 取得掩體側邊「探頭偷看」的位置
   function getPeekPosBesideObstacle(obsIdx, fromVec) {
     const obs = obstacles[obsIdx];
     let dx = obs.x - fromVec.x;
@@ -1797,21 +1968,33 @@
   }
 
   // =========================================================
-  // 9. 重置／開局流程
+  // 9. 三關流程控制（開新局 / 載入指定關卡 / 過關轉場 / 結算）
   // =========================================================
-  function resetGameState() {
+  function startNewRun() {
     cfg = DIFFICULTY_CFG[currentDiff];
     sightLockEnabled = document.getElementById("chkSightLock").checked;
     showFarTextEnabled = document.getElementById("chkShowFarText").checked;
 
-    timeLeft = cfg.duration;
+    currentStageIndex = 0;
+    stagesCleared = 0;
+    stageHistory = [];
+    totalKicksCount = 0;
+    totalVoiceCaptureCount = 0;
+    totalCapturedAcrossStages = 0;
+
+    setupStage(0);
+  }
+
+  function setupStage(stageIdx) {
+    currentStageIndex = stageIdx;
+    const stageInfo = STAGES[stageIdx];
+    cfg = DIFFICULTY_CFG[currentDiff];
+
+    timeLeft = cfg.stageDurations[stageIdx];
     safeTimer = cfg.safeOpening;
     campTimer = 0;
     globalAttackCooldown = cfg.safeOpening + 3.0;
     lastUrgentSecond = -1;
-    kicksCount = 0;
-    voiceCaptureCount = 0;
-    totalCaptureEvents = 0;
 
     // 重置玩家與罐子
     playerPos.set(0, 1.72, 5.2);
@@ -1825,12 +2008,25 @@
     canGroup.rotation.set(0, 0, 0);
     canBeacon.visible = false;
 
-    // 7 個詞彙分配到外圈 8 個掩體中不重複的位置
-    const outerPool = [6, 7, 8, 9, 10, 11, 12, 13].sort(() => Math.random() - 0.5);
-    spirits.forEach((sp, i) => {
+    // 先隱藏所有 7 隻詞彙，再隨機抽出本關對應題數（3 / 4 / 5 隻）
+    allSpirits.forEach(sp => {
+      sp.active = false;
+      sp.group.visible = false;
+      sp.alertRing.visible = false;
+      sp.inSight = false;
+      sp.inRange = false;
+    });
+
+    const picked = shuffleArray(allSpirits).slice(0, stageInfo.count);
+    const outerPool = shuffleArray([6, 7, 8, 9, 10, 11, 12, 13]);
+    activeSpirits = picked;
+
+    activeSpirits.forEach((sp, i) => {
+      sp.active = true;
+      sp.group.visible = true;
       sp.coverIndex = outerPool[i];
       sp.state = "hiding";
-      sp.stateTimer = 2.0 + Math.random() * 3.5;
+      sp.stateTimer = 2.0 + Math.random() * 3.0;
       sp.pos.copy(getHidePosBehindObstacle(sp.coverIndex, new THREE.Vector3(0, 0, 0), 1.6));
       sp.targetPos.copy(sp.pos);
       sp.group.position.copy(sp.pos);
@@ -1838,7 +2034,18 @@
       sp.inSight = false;
       sp.inRange = false;
       setSpiritSignMode(sp, showFarTextEnabled ? "normal" : "far");
-      chipRefs[sp.word].el.classList.remove("captured", "in-sight");
+    });
+
+    // 重建底部詞彙列與更新 HUD
+    renderWordDock(activeSpirits);
+    elHudStageTag.textContent = `${stageInfo.name}（${stageInfo.count} 題）`;
+    elStageTargetCount.textContent = String(stageInfo.count);
+    elTimerLabel.textContent = `${stageInfo.name}剩餘時間`;
+
+    elStageDots.forEach((dot, idx) => {
+      dot.classList.remove("done", "now");
+      if (idx < stageIdx) dot.classList.add("done");
+      else if (idx === stageIdx) dot.classList.add("now");
     });
 
     updateHUDCounts();
@@ -1848,10 +2055,12 @@
     elCampWrap.classList.remove("show");
     elCanBtn.classList.remove("show");
     elRadarWrap.classList.remove("alarm");
+    elCrosshair.classList.remove("locked");
+    elTargetPrompt.classList.remove("show");
   }
 
   function updateHUDCounts() {
-    const cap = spirits.filter(s => s.state === "captured").length;
+    const cap = activeSpirits.filter(s => s.state === "captured").length;
     elCapturedCount.textContent = String(cap);
     if (canState === "placed") {
       elCanStatus.textContent = "安全守衛中";
@@ -1875,15 +2084,70 @@
   function updateTimerUI() {
     elTimerVal.textContent = formatTime(timeLeft);
     elTimerBox.classList.remove("warn", "urgent");
-    if (timeLeft <= 10) {
-      elTimerBox.classList.add("urgent");
-    } else if (timeLeft <= 20) {
-      elTimerBox.classList.add("warn");
+    if (timeLeft <= 10) elTimerBox.classList.add("urgent");
+    else if (timeLeft <= 20) elTimerBox.classList.add("warn");
+  }
+
+  function handleStageCleared() {
+    gameRunning = false;
+    if (document.pointerLockElement) document.exitPointerLock();
+
+    const st = STAGES[currentStageIndex];
+    stagesCleared = st.num;
+    totalCapturedAcrossStages += activeSpirits.length;
+
+    stageHistory.push({
+      stageNum: st.num,
+      stageName: st.name,
+      count: st.count,
+      cleared: true,
+      timeLeft: timeLeft,
+      words: activeSpirits.map(s => ({ word: s.word, captured: true }))
+    });
+
+    // 若已過完第三關 → 直接進入最終結算
+    if (currentStageIndex >= STAGES.length - 1) {
+      endGame();
+      return;
     }
+
+    // 否則顯示過關轉場卡，準備進入下一關
+    playStageClearSfx();
+    const nextSt = STAGES[currentStageIndex + 1];
+    document.getElementById("stageClearTitle").textContent = `🎉 ${st.name}通關！`;
+    document.getElementById("stageClearSub").textContent =
+      `順利收服本關全部 ${st.count} 個排灣語詞彙！語音麥克風持續待命中，準備好就點擊進入${nextSt.name}！`;
+    document.getElementById("scTimeLeft").textContent = formatTime(timeLeft);
+    document.getElementById("scNextCount").textContent = `${nextSt.count} 題`;
+    document.getElementById("btnNextStage").textContent = `▶ 進入${nextSt.name}（隨機 ${nextSt.count} 題）`;
+
+    for (let i = 0; i < 3; i++) {
+      const rm = document.getElementById(`rmStep${i}`);
+      rm.classList.toggle("cleared", i < stagesCleared);
+    }
+
+    const scWordList = document.getElementById("scWordList");
+    scWordList.innerHTML = "";
+    activeSpirits.forEach(sp => {
+      const tag = document.createElement("span");
+      tag.className = "res-word done";
+      tag.textContent = `✓ ${sp.word}`;
+      scWordList.appendChild(tag);
+    });
+
+    elStageOverlay.classList.remove("hidden");
+  }
+
+  function proceedToNextStage() {
+    elStageOverlay.classList.add("hidden");
+    setupStage(currentStageIndex + 1);
+    gameRunning = true;
+    const st = STAGES[currentStageIndex];
+    showToast(`🚀 ${st.name}開始！隨機抽出 ${st.count} 個詞彙，出發巡邏！`, "good", 2200);
   }
 
   // =========================================================
-  // 10. 語音辨識引擎（Teachable Machine / TF.js 1.3.1 + speech-commands 0.4.0）
+  // 10. 語音辨識引擎（跨三關持續收音不中斷）
   // =========================================================
   function setMicUI(state, text) {
     elMicDot.classList.remove("listening", "loading");
@@ -1902,7 +2166,6 @@
     elMicStatus.textContent = text;
   }
 
-  // 支援從本機挑選 model.json + metadata.json + weights.bin（即時轉成 Blob URL）
   elLocalModelFiles.addEventListener("change", async (e) => {
     const files = Array.from(e.target.files || []);
     const modelFile = files.find(f => f.name.toLowerCase().includes("model") && f.name.endsWith(".json"));
@@ -1924,7 +2187,6 @@
       localBlobModelUrl = URL.createObjectURL(patchedModelBlob);
       localBlobMetaUrl = URL.createObjectURL(metaFile);
 
-      // 重設已載入的模型實例以改用本機檔
       if (recognizer && voiceListening) {
         try { recognizer.stopListening(); } catch (err) {}
         voiceListening = false;
@@ -1933,7 +2195,7 @@
       voiceModelLoadedFrom = "LOCAL_FILES";
 
       elModelUrlInput.value = "[已選取本機 3 個模型檔]";
-      elModelSetupStatus.innerHTML = `✅ 已載入本機檔案（<code>${modelFile.name}</code>、<code>${metaFile.name}</code>、<code>${binFile.name}</code>），點擊開始遊戲即可語音抓人！`;
+      elModelSetupStatus.innerHTML = `✅ 已載入本機檔案（<code>${modelFile.name}</code>、<code>${metaFile.name}</code>、<code>${binFile.name}</code>）！`;
     } catch (err) {
       elModelSetupStatus.textContent = "讀取本機模型檔失敗：" + err.message;
     }
@@ -1949,7 +2211,6 @@
     }
     let raw = (elModelUrlInput.value || "./my_model/").trim();
     if (!raw.endsWith("/")) raw += "/";
-    // 務必轉成完整絕對網址，避免 speech-commands@0.4.0 在部分瀏覽器無法解析相對路徑
     const baseHref = new URL(raw, window.location.href).href;
     return {
       key: baseHref,
@@ -1960,8 +2221,8 @@
 
   async function startVoiceRecognition() {
     if (typeof speechCommands === "undefined" || typeof tf === "undefined") {
-      setMicUI("off", "TF.js 尚未載入（請確認網路）");
-      showToast("語音引擎未載入，可先用按鍵 1~7 遊玩", "warn", 3200);
+      setMicUI("off", "TF.js 尚未載入");
+      showToast("語音引擎未載入，可先用按鍵或點擊遊玩", "warn", 3000);
       return false;
     }
 
@@ -1992,15 +2253,12 @@
 
         for (let i = 0; i < scores.length; i++) {
           const lbl = (classLabels[i] || "").trim().toLowerCase();
-          latestScoresByWord[lbl] = scores[i];
-
           if (chipRefs[lbl]) {
             const pct = Math.round(scores[i] * 100);
             chipRefs[lbl].meterEl.style.width = pct + "%";
             chipRefs[lbl].pctEl.textContent = pct >= 15 ? pct + "%" : "";
             chipRefs[lbl].el.classList.toggle("hearing", scores[i] >= confidenceThreshold * 0.78);
           }
-
           if (scores[i] > bestScore) {
             bestScore = scores[i];
             bestIdx = i;
@@ -2022,8 +2280,12 @@
         const now = performance.now();
         if (now < sfxGuardUntil) return;
         if (!isNoise && bestScore >= confidenceThreshold && (now - lastVoiceTriggerTime > VOICE_COOLDOWN_MS)) {
-          lastVoiceTriggerTime = now;
-          attemptCaptureByWord(bestLabel, "voice", bestScore);
+          // 只針對本關有上場的詞彙啟動冷卻與判定，避免沒上場的詞干擾節奏
+          const isInStage = activeSpirits.some(s => s.word.toLowerCase() === bestLabel);
+          if (isInStage) {
+            lastVoiceTriggerTime = now;
+            attemptCaptureByWord(bestLabel, "voice", bestScore);
+          }
         }
       }, {
         includeSpectrogram: false,
@@ -2040,9 +2302,9 @@
       voiceListening = false;
       setMicUI("off", "模型或麥克風未啟用");
       const hint = window.location.protocol === "file:"
-        ? "請透過 HTTPS（如 Netlify Drop）或 localhost 開啟才能啟用麥克風！"
-        : `語音啟動未完成（${err.message}），可先用按鍵 1~7 或點擊下方詞彙遊玩！`;
-      showToast(hint, "warn", 4200);
+        ? "請透過 GitHub Pages（HTTPS）或 localhost 開啟才能啟用麥克風！"
+        : `語音啟動未完成（${err.message}），可先用按鍵或點擊下方詞彙遊玩！`;
+      showToast(hint, "warn", 4000);
       return false;
     }
   }
@@ -2056,7 +2318,7 @@
   }
 
   // =========================================================
-  // 11. 視野鎖定偵測（防盲喊）＆ 抓人判定
+  // 11. 視野鎖定偵測＆抓人判定
   // =========================================================
   const raycaster = new THREE.Raycaster();
   const tempProj = new THREE.Vector3();
@@ -2078,17 +2340,20 @@
     let bestLockedSpirit = null;
     let bestCenterDist = 99;
 
-    for (const sp of spirits) {
+    for (const sp of activeSpirits) {
+      const chip = chipRefs[sp.word];
       if (sp.state === "captured") {
         sp.inSight = false;
         sp.inRange = false;
         setSpiritSignMode(sp, "captured");
-        chipRefs[sp.word].el.classList.remove("in-sight");
-        chipRefs[sp.word].el.classList.add("captured");
+        if (chip) {
+          chip.el.classList.remove("in-sight");
+          chip.el.classList.add("captured");
+        }
         continue;
       }
 
-      chipRefs[sp.word].el.classList.remove("captured");
+      if (chip) chip.el.classList.remove("captured");
 
       const dist = Math.hypot(sp.pos.x - playerPos.x, sp.pos.z - playerPos.z);
       sp.distToPlayer = dist;
@@ -2097,7 +2362,6 @@
       const allowedRange = isAttacking ? cfg.dashCaptureRange : cfg.captureRange;
       sp.inRange = (dist <= allowedRange);
 
-      // 投影到螢幕 NDC 判斷是否在畫面內（給寬容視野，喊詞體驗好）
       tempProj.set(sp.pos.x, 1.55, sp.pos.z).project(camera);
       const onScreen = (tempProj.z < 1.0 && Math.abs(tempProj.x) <= 0.88 && Math.abs(tempProj.y) <= 0.85);
 
@@ -2112,7 +2376,6 @@
 
       sp.inSight = (onScreen && hasLOS && sp.inRange);
 
-      // 更新詞彙頭頂字牌外觀
       if (isAttacking && (sp.inRange || showFarTextEnabled)) {
         setSpiritSignMode(sp, "attack");
       } else if (sp.inSight && canState === "placed") {
@@ -2123,7 +2386,7 @@
         setSpiritSignMode(sp, "far");
       }
 
-      chipRefs[sp.word].el.classList.toggle("in-sight", sp.inSight && canState === "placed");
+      if (chip) chip.el.classList.toggle("in-sight", sp.inSight && canState === "placed");
 
       if (sp.inSight && canState === "placed") {
         const cDist = Math.hypot(tempProj.x, tempProj.y);
@@ -2134,10 +2397,9 @@
       }
     }
 
-    // 中央準心回饋
     if (bestLockedSpirit && canState === "placed") {
       elCrosshair.classList.add("locked");
-      elTargetPrompt.textContent = `🎯 喊出「${bestLockedSpirit.word}」[${bestLockedSpirit.key}]（${Math.round(bestLockedSpirit.distToPlayer)}m）`;
+      elTargetPrompt.textContent = `🎯 喊出「${bestLockedSpirit.word}」[${bestLockedSpirit.stageKey}]（${Math.round(bestLockedSpirit.distToPlayer)}m）`;
       elTargetPrompt.classList.add("show");
     } else {
       elCrosshair.classList.remove("locked");
@@ -2147,7 +2409,7 @@
 
   function attemptCaptureByWord(wordStr, source, score) {
     const norm = wordStr.trim().toLowerCase();
-    const sp = spirits.find(s => s.word.toLowerCase() === norm);
+    const sp = activeSpirits.find(s => s.word.toLowerCase() === norm);
     if (!sp) return;
 
     if (canState !== "placed") {
@@ -2156,7 +2418,7 @@
     }
 
     if (sp.state === "captured") {
-      showToast(`「${sp.word}」已經在俘虜區囉！找找其他詞彙！`, "hint", 1500);
+      showToast(`「${sp.word}」已經在俘虜區囉！找找其他詞彙！`, "hint", 1400);
       return;
     }
 
@@ -2165,14 +2427,13 @@
       captureSpirit(sp, source, score);
     } else {
       if (!sp.inRange) {
-        showToast(`聽到「${sp.word}」了！但距離還太遠（${Math.round(sp.distToPlayer)}m），再走近一點！`, "hint", 1900);
+        showToast(`聽到「${sp.word}」了！距離還太遠（${Math.round(sp.distToPlayer)}m），再走近一點！`, "hint", 1800);
       } else {
-        showToast(`聽到「${sp.word}」了！轉頭找到它出現在視野裡再喊一次！`, "hint", 1900);
+        showToast(`聽到「${sp.word}」了！轉頭讓它出現在視野裡再喊一次！`, "hint", 1800);
       }
     }
   }
 
-  // 捕獲光束特效清單
   const activeBeams = [];
   function spawnCaptureBeam(pos, colorHex) {
     const beam = new THREE.Mesh(
@@ -2188,14 +2449,12 @@
     spawnCaptureBeam(sp.pos, sp.colorHex);
     sp.state = "captured";
     sp.alertRing.visible = false;
-    totalCaptureEvents++;
-    if (source === "voice") voiceCaptureCount++;
+    if (source === "voice") totalVoiceCaptureCount++;
 
-    // 排進俘虜區
-    const capturedList = spirits.filter(s => s.state === "captured");
+    const capturedList = activeSpirits.filter(s => s.state === "captured");
     const slot = capturedList.length - 1;
-    const ang = (slot / 7) * Math.PI * 2;
-    const rad = slot === 0 ? 0.2 : 1.55;
+    const ang = (slot / Math.max(1, activeSpirits.length)) * Math.PI * 2;
+    const rad = slot === 0 ? 0.25 : 1.5;
     sp.pos.set(PRISON_CENTER.x + Math.cos(ang) * rad, 0, PRISON_CENTER.z + Math.sin(ang) * rad);
     sp.group.position.copy(sp.pos);
     setSpiritSignMode(sp, "captured");
@@ -2204,19 +2463,17 @@
     updateHUDCounts();
 
     const pctTxt = source === "voice" ? `（語音 ${Math.round(score * 100)}%）` : "（按鍵）";
-    showToast(`🎯 抓到了「${sp.word}」！${pctTxt}`, "good", 1800);
+    showToast(`🎯 抓到了「${sp.word}」！${pctTxt}`, "good", 1700);
 
-    // 檢查是否全部 7 個都抓完
-    if (spirits.every(s => s.state === "captured")) {
-      endGame(true);
+    if (activeSpirits.every(s => s.state === "captured")) {
+      handleStageCleared();
     }
   }
 
   // =========================================================
-  // 12. 詞彙 AI（躲藏、探頭、蓄力偷襲、防龜點前後包夾、踢罐營救）
+  // 12. 詞彙 AI
   // =========================================================
   function getDirectionLabel(targetPos) {
-    // 計算目標相對於玩家面朝方向的角度
     const dx = targetPos.x - playerPos.x;
     const dz = targetPos.z - playerPos.z;
     const forwardX = -Math.sin(playerYaw);
@@ -2232,17 +2489,16 @@
   }
 
   function triggerAntiCampAmbush() {
-    const freeSpirits = spirits.filter(s => s.state === "hiding" || s.state === "peeking");
+    const freeSpirits = activeSpirits.filter(s => s.state === "hiding" || s.state === "peeking");
     if (freeSpirits.length === 0) return;
 
-    // 找一隻在玩家背後死角的發動偷襲
     const forwardX = -Math.sin(playerYaw);
     const forwardZ = -Math.cos(playerYaw);
 
     freeSpirits.sort((a, b) => {
       const dotA = (a.pos.x - playerPos.x) * forwardX + (a.pos.z - playerPos.z) * forwardZ;
       const dotB = (b.pos.x - playerPos.x) * forwardX + (b.pos.z - playerPos.z) * forwardZ;
-      return dotA - dotB; // 越小代表越在背後
+      return dotA - dotB;
     });
 
     const flanker = freeSpirits[0];
@@ -2251,7 +2507,6 @@
     flanker.alertRing.visible = true;
     playAlertSfx();
 
-    // 若還有第二隻，挑最在前方的一隻出來當誘餌探頭
     if (freeSpirits.length >= 2) {
       const decoy = freeSpirits[freeSpirits.length - 1];
       decoy.state = "decoy";
@@ -2265,19 +2520,17 @@
 
   function kickTheCan(kickerSpirit) {
     canState = "knocked";
-    kicksCount++;
+    totalKicksCount++;
     playCanKickSfx();
 
-    // 罐子往隨機方向踢飛 11~15m
     const kickAng = Math.atan2(canPos.z - kickerSpirit.pos.z, canPos.x - kickerSpirit.pos.x) + (Math.random() - 0.5) * 0.7;
     const speed = 12.5 + Math.random() * 3.5;
     canVel.set(Math.cos(kickAng) * speed, 6.2, Math.sin(kickAng) * speed);
     canBeacon.visible = true;
 
-    // 所有已俘虜的詞彙立即逃走重找掩體！
     let freed = 0;
-    const outerPool = [6, 7, 8, 9, 10, 11, 12, 13].sort(() => Math.random() - 0.5);
-    spirits.forEach((sp, i) => {
+    const outerPool = shuffleArray([6, 7, 8, 9, 10, 11, 12, 13]);
+    activeSpirits.forEach((sp, i) => {
       if (sp.state === "captured") freed++;
       sp.state = "escaping";
       sp.alertRing.visible = false;
@@ -2295,7 +2548,6 @@
     if (safeTimer > 0) safeTimer = Math.max(0, safeTimer - dt);
     if (globalAttackCooldown > 0) globalAttackCooldown = Math.max(0, globalAttackCooldown - dt);
 
-    // 保護期橫幅
     if (safeTimer > 0 && canState === "placed") {
       elSafeBanner.textContent = `🛡️ 巡邏保護期 ${safeTimer.toFixed(1)} 秒（放心出去找詞彙！）`;
       elSafeBanner.classList.add("show");
@@ -2303,7 +2555,6 @@
       elSafeBanner.classList.remove("show");
     }
 
-    // 防龜點計時（只在罐子安全且過了保護期計算）
     const distPlayerToCan = Math.hypot(playerPos.x, playerPos.z);
     if (canState === "placed" && safeTimer <= 0 && distPlayerToCan < 5.0) {
       campTimer += dt;
@@ -2322,15 +2573,11 @@
       if (campTimer <= 1.2) elCampWrap.classList.remove("show");
     }
 
-    // 判斷場上是否已有衝刺中的詞彙（同一時間最多 1 隻衝刺，維持公平節奏）
-    const attackingSpirits = spirits.filter(s => s.state === "charging" || s.state === "dashing");
-    const hasAttacker = attackingSpirits.length > 0;
+    const hasAttacker = activeSpirits.some(s => s.state === "charging" || s.state === "dashing");
 
-    // 玩家離罐子越遠、或已經有俘虜時，才派出一隻偷襲
     if (!hasAttacker && canState === "placed" && safeTimer <= 0 && globalAttackCooldown <= 0) {
-      const candidates = spirits.filter(s => s.state === "hiding" || s.state === "peeking");
-      if (candidates.length > 0 && (distPlayerToCan > 6.5 || spirits.some(s => s.state === "captured"))) {
-        // 偏好選距離玩家較遠或背後的詞彙
+      const candidates = activeSpirits.filter(s => s.state === "hiding" || s.state === "peeking");
+      if (candidates.length > 0 && (distPlayerToCan > 6.5 || activeSpirits.some(s => s.state === "captured"))) {
         const forwardX = -Math.sin(playerYaw);
         const forwardZ = -Math.cos(playerYaw);
         candidates.sort((a, b) => {
@@ -2347,10 +2594,9 @@
       }
     }
 
-    // 更新每隻詞彙的移動與動畫
     let activeThreat = null;
 
-    for (const sp of spirits) {
+    for (const sp of activeSpirits) {
       sp.bobPhase += dt * (sp.state === "dashing" ? 11 : 4);
 
       if (sp.state === "captured") {
@@ -2389,20 +2635,16 @@
         sp.alertRing.scale.set(pulse, pulse, 1);
         sp.stateTimer -= dt;
         sp.group.lookAt(0, 0.8, 0);
-        if (sp.stateTimer <= 0) {
-          sp.state = "dashing";
-        }
+        if (sp.stateTimer <= 0) sp.state = "dashing";
       } else if (sp.state === "dashing") {
         activeThreat = sp;
         sp.alertRing.visible = true;
-        const canTarget = new THREE.Vector3(0, 0, 0);
-        moveSpiritToward(sp, canTarget, cfg.dashSpeed, dt);
+        moveSpiritToward(sp, new THREE.Vector3(0, 0, 0), cfg.dashSpeed, dt);
         if (Math.hypot(sp.pos.x, sp.pos.z) < 1.25 && canState === "placed") {
           kickTheCan(sp);
         }
       }
 
-      // 角色朝向與可愛跳躍感
       const bounceY = (sp.state === "dashing" || sp.state === "escaping")
         ? Math.abs(Math.sin(sp.bobPhase)) * 0.34
         : Math.abs(Math.sin(sp.bobPhase)) * 0.08;
@@ -2415,7 +2657,6 @@
       }
     }
 
-    // 偷襲方向警報 UI
     if (activeThreat && canState === "placed") {
       const dirTxt = getDirectionLabel(activeThreat.pos);
       const actTxt = activeThreat.state === "charging" ? "正在蓄力準備偷襲罐子" : "正衝向罐子！快喊詞攔截";
@@ -2438,7 +2679,6 @@
     let nx = sp.pos.x + (dx / dist) * step;
     let nz = sp.pos.z + (dz / dist) * step;
 
-    // 輕量繞障推開
     for (const obs of obstacles) {
       const ox = nx - obs.x;
       const oz = nz - obs.z;
@@ -2466,20 +2706,15 @@
   function updateCanLogic(dt, nowSec) {
     if (canState === "knocked") {
       elCanBanner.classList.add("show");
-      // 拋物線與地面反彈
       canVel.y -= 16.5 * dt;
       canPos.addScaledVector(canVel, dt);
       if (canPos.y <= 0.36) {
         canPos.y = 0.36;
-        if (Math.abs(canVel.y) > 1.2) {
-          canVel.y = -canVel.y * 0.42;
-        } else {
-          canVel.y = 0;
-        }
+        if (Math.abs(canVel.y) > 1.2) canVel.y = -canVel.y * 0.42;
+        else canVel.y = 0;
         canVel.x *= 0.88;
         canVel.z *= 0.88;
       }
-      // 邊界限制
       const r = Math.hypot(canPos.x, canPos.z);
       if (r > ARENA_RADIUS - 1.5) {
         canPos.x = (canPos.x / r) * (ARENA_RADIUS - 1.5);
@@ -2497,7 +2732,6 @@
       }
       canBeacon.rotation.y = nowSec * 2;
 
-      // 靠近自動撿起（或點按鈕）
       const dist = Math.hypot(playerPos.x - canPos.x, playerPos.z - canPos.z);
       if (dist < 2.6) {
         pickupCan();
@@ -2508,7 +2742,6 @@
     } else if (canState === "carried") {
       elCanBanner.classList.add("show");
       elCanBanner.textContent = "🏃 已撿起罐子！快跑回中央紅圈自動放好！";
-      // 拿在玩家右下視野前
       const forwardX = -Math.sin(playerYaw);
       const forwardZ = -Math.cos(playerYaw);
       const rightX = Math.cos(playerYaw);
@@ -2567,7 +2800,7 @@
   });
 
   // =========================================================
-  // 14. 動態聲波小雷達繪製
+  // 14. 動態聲波小雷達
   // =========================================================
   function drawRadar(nowSec) {
     const w = elRadarCanvas.width;
@@ -2578,7 +2811,6 @@
 
     radarCtx.clearRect(0, 0, w, h);
 
-    // 雷達同心圓與十字線
     radarCtx.strokeStyle = "rgba(76, 201, 240, 0.25)";
     radarCtx.lineWidth = 1.5;
     [0.33, 0.66, 1.0].forEach(f => {
@@ -2591,7 +2823,6 @@
     radarCtx.moveTo(cx, cy - rad); radarCtx.lineTo(cx, cy + rad);
     radarCtx.stroke();
 
-    // 玩家視野扇形（永遠朝上）
     radarCtx.fillStyle = "rgba(61, 220, 132, 0.14)";
     radarCtx.beginPath();
     radarCtx.moveTo(cx, cy);
@@ -2599,22 +2830,16 @@
     radarCtx.closePath();
     radarCtx.fill();
 
-    // 將世界座標轉為以玩家為中心、面向為上的雷達座標
     function toRadar(wx, wz) {
       const dx = wx - playerPos.x;
       const dz = wz - playerPos.z;
       const cos = Math.cos(playerYaw);
       const sin = Math.sin(playerYaw);
-      // 玩家朝向 (-sin(yaw), -cos(yaw)) 對應雷達 -Y（上方）
       const rx = dx * cos - dz * sin;
       const ry = dx * sin + dz * cos;
-      return {
-        x: cx + rx * scale,
-        y: cy + ry * scale
-      };
+      return { x: cx + rx * scale, y: cy + ry * scale };
     }
 
-    // 中央圓圈位置
     const homePt = toRadar(0, 0);
     radarCtx.strokeStyle = "rgba(245, 185, 66, 0.55)";
     radarCtx.lineWidth = 2;
@@ -2622,15 +2847,13 @@
     radarCtx.arc(homePt.x, homePt.y, 4.8 * scale, 0, Math.PI * 2);
     radarCtx.stroke();
 
-    // 罐子位置（若被踢飛會閃爍橘光）
     const canR = toRadar(canPos.x, canPos.z);
     radarCtx.fillStyle = canState === "knocked" ? (Math.sin(nowSec * 12) > 0 ? "#ff6b57" : "#ffd166") : "#ffd166";
     radarCtx.beginPath();
     radarCtx.arc(canR.x, canR.y, canState === "knocked" ? 6 : 4.5, 0, Math.PI * 2);
     radarCtx.fill();
 
-    // 詞彙動態訊號（躲藏不動不顯示；偷襲／衝刺亮紅聲波；極近探頭亮淡黃點）
-    for (const sp of spirits) {
+    for (const sp of activeSpirits) {
       if (sp.state === "captured") continue;
       const pt = toRadar(sp.pos.x, sp.pos.z);
 
@@ -2654,7 +2877,6 @@
       }
     }
 
-    // 中心玩家箭頭
     radarCtx.fillStyle = "#ffffff";
     radarCtx.beginPath();
     radarCtx.moveTo(cx, cy - 7);
@@ -2665,7 +2887,7 @@
   }
 
   // =========================================================
-  // 15. 玩家移動與視角控制（電腦 WASD＋滑鼠 & iPad 多點觸控）
+  // 15. 玩家移動與視角控制
   // =========================================================
   function updatePlayer(dt) {
     let moveForward = 0;
@@ -2676,7 +2898,6 @@
     if (keys["KeyD"] || keys["ArrowRight"]) moveRight += 1;
     if (keys["KeyA"] || keys["ArrowLeft"]) moveRight -= 1;
 
-    // 疊加觸控虛擬搖桿
     if (joyActive) {
       moveRight += joyVecX;
       moveForward -= joyVecY;
@@ -2697,7 +2918,6 @@
       let nx = playerPos.x + (forwardX * nf + rightX * nr) * spd;
       let nz = playerPos.z + (forwardZ * nf + rightZ * nr) * spd;
 
-      // 障礙物碰撞滑行
       for (const obs of obstacles) {
         const ox = nx - obs.x;
         const oz = nz - obs.z;
@@ -2709,7 +2929,6 @@
         }
       }
 
-      // 場地圓形邊界
       const r = Math.hypot(nx, nz);
       if (r > ARENA_RADIUS) {
         nx = (nx / r) * ARENA_RADIUS;
@@ -2726,17 +2945,23 @@
     camera.rotation.x = playerPitch;
   }
 
-  // 鍵盤事件
   window.addEventListener("keydown", (e) => {
     keys[e.code] = true;
+
+    // 過關轉場畫面可按 Enter 或空白鍵直接進入下一關
+    if (!elStageOverlay.classList.contains("hidden") && (e.code === "Enter" || e.code === "Space")) {
+      e.preventDefault();
+      proceedToNextStage();
+      return;
+    }
+
     if (!gameRunning) return;
 
-    // 數字鍵 1~7 測試／備援抓人
-    const numMatch = e.code.match(/^(?:Digit|Numpad)([1-7])$/);
+    const numMatch = e.code.match(/^(?:Digit|Numpad)([1-5])$/);
     if (numMatch) {
       const idx = parseInt(numMatch[1], 10) - 1;
-      if (PAIWAN_WORDS[idx]) {
-        attemptCaptureByWord(PAIWAN_WORDS[idx].word, "manual", 1.0);
+      if (activeSpirits[idx]) {
+        attemptCaptureByWord(activeSpirits[idx].word, "manual", 1.0);
       }
     }
     if (e.code === "KeyE") {
@@ -2749,7 +2974,6 @@
   });
   window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
-  // 滑鼠拖曳轉視角 & Pointer Lock
   elCanvasWrap.addEventListener("mousedown", (e) => {
     if (!gameRunning) return;
     isDraggingLook = true;
@@ -2778,7 +3002,6 @@
     }
   });
 
-  // iPad / 觸控多點操作（左手搖桿＋右手滑動轉頭）
   if (isTouchDevice) {
     elJoy.classList.add("show");
     elTouchLookHint.classList.add("show");
@@ -2832,9 +3055,7 @@
         joyVecX = 0; joyVecY = 0;
         elJoyKnob.style.transform = "translate(0px, 0px)";
       }
-      if (t.identifier === lookTouchId) {
-        lookTouchId = null;
-      }
+      if (t.identifier === lookTouchId) lookTouchId = null;
     }
   });
 
@@ -2850,9 +3071,9 @@
   }, { passive: true });
 
   // =========================================================
-  // 16. 畫面比例適配（電腦 16:9／iPad 滿版＋動態 FOV 補償）
+  // 16. 畫面比例適配（電腦 16:9／iPad 滿版＋動態 FOV）
   // =========================================================
-  let aspectMode = "auto"; // "auto" | "16-9" | "4-3"
+  let aspectMode = "auto";
   const btnAutoRatio = document.getElementById("btnAutoRatio");
   const btn169 = document.getElementById("btn169");
   const btn43 = document.getElementById("btn43");
@@ -2884,7 +3105,6 @@
     const w = Math.max(200, elCanvasWrap.clientWidth);
     const h = Math.max(150, elCanvasWrap.clientHeight);
     const aspect = w / h;
-    // 4:3 或 3:2 螢幕自動補償廣角視野（避免左右兩側死角變窄）
     camera.fov = aspect < 1.55 ? 74 : 65;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
@@ -2909,66 +3129,55 @@
   });
 
   // =========================================================
-  // 17. 遊戲結束與台灣原生動物稱號結算（無負面叉號）
+  // 17. 最終結算（四評語：呼厚黑熊／槓槓山羌／嘻哈鼯鼠／卡卡木蜥）
   // =========================================================
-  function endGame(isVictory) {
+  function endGame() {
     gameRunning = false;
-    if (document.pointerLockElement) {
-      document.exitPointerLock();
-    }
+    elStageOverlay.classList.add("hidden");
+    if (document.pointerLockElement) document.exitPointerLock();
 
-    const capturedCount = spirits.filter(s => s.state === "captured").length;
-    const endTitle = document.getElementById("endTitle");
-    const rankEmoji = document.getElementById("rankEmoji");
-    const rankTitle = document.getElementById("rankTitle");
-    const rankDesc = document.getElementById("rankDesc");
+    const tier = RANK_TIERS[stagesCleared] || RANK_TIERS[0];
 
-    if (isVictory) {
+    if (stagesCleared === 3) {
       playVictorySfx();
-      endTitle.textContent = "🎉 守罐大成功！全部 7 個排灣語詞彙已俘虜！";
-      if (kicksCount === 0 && timeLeft >= 35) {
-        rankEmoji.textContent = "🐻";
-        rankTitle.textContent = "台灣黑熊・部落神耳守護者";
-        rankDesc.textContent = "罐子毫髮無傷、火速收服全部 7 個詞彙，聽聲辨位太厲害了！";
-      } else if (kicksCount <= 1) {
-        rankEmoji.textContent = "🐗";
-        rankTitle.textContent = "台灣山豬・敏捷巡守高手";
-        rankDesc.textContent = "反應超快，成功守住罐子並抓回所有詞彙！";
-      } else {
-        rankEmoji.textContent = "🦌";
-        rankTitle.textContent = "山羌・機警小隊長";
-        rankDesc.textContent = "雖然罐子被踢走幾次，依然冷靜撿回完成全收服！";
-      }
+      document.getElementById("endTitle").textContent = "🏆 三關全制霸！最終成績結算";
+    } else if (stagesCleared >= 1) {
+      playStageClearSfx();
+      document.getElementById("endTitle").textContent = `🎯 挑戰結束（已通過 ${stagesCleared} 關）`;
     } else {
-      endTitle.textContent = "⏰ 時間到！詞彙們先躲起來休息囉";
-      if (capturedCount >= 5) {
-        rankEmoji.textContent = "🐿️";
-        rankTitle.textContent = "大赤鼯鼠・山林飛毛腿";
-        rankDesc.textContent = `只差一點點就全抓到了（已俘虜 ${capturedCount} 個詞彙），再來一局一定過！`;
-      } else if (capturedCount >= 3) {
-        rankEmoji.textContent = "🦎";
-        rankTitle.textContent = "攀木蜥・穩健追蹤者";
-        rankDesc.textContent = `已經熟悉巡邏與喊詞節奏了（已俘虜 ${capturedCount} 個詞彙），繼續加油！`;
-      } else {
-        rankEmoji.textContent = "🐌";
-        rankTitle.textContent = "蝸牛・慢慢探索新手村";
-        rankDesc.textContent = "可以先把難度調成「輕鬆」或把靈敏門檻稍微往左調低一點試試看！";
-      }
+      document.getElementById("endTitle").textContent = "⏰ 時間到！成績結算";
     }
 
-    document.getElementById("statCaptured").textContent = `${capturedCount} / 7`;
-    document.getElementById("statVoiceHits").textContent = String(voiceCaptureCount);
-    document.getElementById("statKicks").textContent = String(kicksCount);
-    document.getElementById("statTimeLeft").textContent = formatTime(timeLeft);
+    document.getElementById("rankEmoji").textContent = tier.emoji;
+    document.getElementById("rankTitle").textContent = tier.title;
+    document.getElementById("rankStageBadge").textContent = `難度：${cfg.label} ｜ 通過 ${stagesCleared} / 3 關`;
+    document.getElementById("rankDesc").textContent = tier.desc;
 
-    const resList = document.getElementById("resultWordList");
-    resList.innerHTML = "";
-    spirits.forEach(sp => {
-      const span = document.createElement("span");
-      const done = sp.state === "captured";
-      span.className = "res-word " + (done ? "done" : "escaped");
-      span.textContent = done ? `✓ ${sp.word}` : `🏃 ${sp.word}（逃脫）`;
-      resList.appendChild(span);
+    document.getElementById("statStages").textContent = `${stagesCleared} / 3 關`;
+    document.getElementById("statTotalCaptured").textContent = String(totalCapturedAcrossStages);
+    document.getElementById("statVoiceHits").textContent = String(totalVoiceCaptureCount);
+    document.getElementById("statKicks").textContent = String(totalKicksCount);
+
+    // 各關詳細詞彙紀錄（無負面符號）
+    const logsWrap = document.getElementById("resultStageLogs");
+    logsWrap.innerHTML = "";
+    stageHistory.forEach(h => {
+      const block = document.createElement("div");
+      block.className = "stage-log-block";
+      const statusTxt = h.cleared
+        ? `✓ 通關（剩餘 ${formatTime(h.timeLeft)}）`
+        : `⏱ 時間到（抓到 ${h.words.filter(w => w.captured).length} / ${h.count}）`;
+      const wordsHtml = h.words.map(w =>
+        `<span class="res-word ${w.captured ? "done" : "escaped"}">${w.captured ? "✓ " + w.word : "🏃 " + w.word}</span>`
+      ).join("");
+      block.innerHTML = `
+        <div class="stage-log-head">
+          <span>${h.stageName}（${h.count} 題）</span>
+          <span style="color:${h.cleared ? "#3ddc84" : "#f5b942"}">${statusTxt}</span>
+        </div>
+        <div class="result-words">${wordsHtml}</div>
+      `;
+      logsWrap.appendChild(block);
     });
 
     elEndOverlay.classList.remove("hidden");
@@ -2993,11 +3202,8 @@
 
   elBtnToggleMic.addEventListener("click", async () => {
     ensureAudioCtx();
-    if (voiceListening) {
-      stopVoiceRecognition();
-    } else {
-      await startVoiceRecognition();
-    }
+    if (voiceListening) stopVoiceRecognition();
+    else await startVoiceRecognition();
   });
 
   document.getElementById("btnStartVoice").addEventListener("click", async (e) => {
@@ -3005,38 +3211,51 @@
     ensureAudioCtx();
     btn.disabled = true;
     btn.textContent = "⏳ 載入語音模型中...";
-    resetGameState();
+    startNewRun();
     const ok = await startVoiceRecognition();
     btn.disabled = false;
-    btn.textContent = "🎙️ 開始遊戲（啟動語音抓人）";
+    btn.textContent = "🎙️ 開始第一關（啟動語音抓人）";
     elStartOverlay.classList.add("hidden");
+    elStageOverlay.classList.add("hidden");
     elEndOverlay.classList.add("hidden");
     gameRunning = true;
     if (ok) {
-      showToast("🎙️ 語音就緒！走出圓圈看到詞彙就直接大喊！", "good", 2400);
+      showToast("🎙️ 第一關開始（隨機 3 題）！看到詞彙直接大喊！", "good", 2400);
     }
   });
 
   document.getElementById("btnStartNoMic").addEventListener("click", () => {
     ensureAudioCtx();
-    resetGameState();
+    startNewRun();
     elStartOverlay.classList.add("hidden");
+    elStageOverlay.classList.add("hidden");
     elEndOverlay.classList.add("hidden");
     gameRunning = true;
-    showToast("⌨️ 已開始！看到詞彙按 1~7 或點下方詞彙卡抓人", "hint", 2400);
+    showToast("⌨️ 第一關開始（3 題）！按 1~3 或點下方詞彙卡抓人", "hint", 2400);
+  });
+
+  document.getElementById("btnNextStage").addEventListener("click", () => {
+    ensureAudioCtx();
+    proceedToNextStage();
+  });
+
+  document.getElementById("btnEndEarly").addEventListener("click", () => {
+    endGame();
   });
 
   document.getElementById("btnPlayAgain").addEventListener("click", () => {
     ensureAudioCtx();
-    resetGameState();
+    startNewRun();
     elEndOverlay.classList.add("hidden");
+    elStageOverlay.classList.add("hidden");
     gameRunning = true;
-    showToast("🔄 新的一局開始！快去巡邏吧！", "good", 1800);
+    showToast("🔄 第一關重新出發（隨機 3 題）！", "good", 1800);
   });
 
   document.getElementById("btnBackMenu").addEventListener("click", () => {
     gameRunning = false;
     elEndOverlay.classList.add("hidden");
+    elStageOverlay.classList.add("hidden");
     elStartOverlay.classList.remove("hidden");
   });
 
@@ -3044,6 +3263,7 @@
     gameRunning = false;
     if (document.pointerLockElement) document.exitPointerLock();
     elEndOverlay.classList.add("hidden");
+    elStageOverlay.classList.add("hidden");
     elStartOverlay.classList.remove("hidden");
   });
 
@@ -3058,7 +3278,6 @@
     lastFrameTime = nowMs;
     const nowSec = nowMs / 1000;
 
-    // 捕獲光束淡出動畫
     for (let i = activeBeams.length - 1; i >= 0; i--) {
       const b = activeBeams[i];
       b.life -= dt;
@@ -3085,7 +3304,19 @@
       if (timeLeft <= 0) {
         timeLeft = 0;
         updateTimerUI();
-        endGame(false);
+        // 記錄本關未通關成績，進入最終結算
+        const st = STAGES[currentStageIndex];
+        const capNow = activeSpirits.filter(s => s.state === "captured").length;
+        totalCapturedAcrossStages += capNow;
+        stageHistory.push({
+          stageNum: st.num,
+          stageName: st.name,
+          count: st.count,
+          cleared: false,
+          timeLeft: 0,
+          words: activeSpirits.map(s => ({ word: s.word, captured: s.state === "captured" }))
+        });
+        endGame();
       } else {
         updatePlayer(dt);
         updateSpiritsAI(dt, nowSec);
@@ -3094,7 +3325,6 @@
         drawRadar(nowSec);
       }
     } else {
-      // 開始選單背景緩慢環繞展示 3D 廣場
       const orbitAng = nowSec * 0.16;
       camera.position.set(Math.sin(orbitAng) * 13, 6.2, Math.cos(orbitAng) * 13);
       camera.lookAt(0, 1.0, 0);
@@ -3103,9 +3333,8 @@
     renderer.render(scene, camera);
   }
 
-  // 啟動初始化
   applyAspectMode("auto");
-  resetGameState();
+  startNewRun();
   requestAnimationFrame(animate);
 
 })();
